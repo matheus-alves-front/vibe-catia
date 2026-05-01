@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibe-catia-contracts"
+dynamic = ["version"]
+description = "Canonical transport contracts for Vibe CATIA Platform."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=1.10,<3",
+  "typing-extensions>=4.10",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { file = ["VERSION"] }

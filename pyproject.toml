@@ -1,0 +1,191 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibe-catia-blueprint"
+dynamic = ["version"]
+description = "Workspace root for Vibe CATIA Platform monorepo."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "coverage[toml]>=7.6",
+  "mypy>=1.11",
+  "pydantic>=1.10,<3",
+  "pre-commit>=3.8",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.6",
+]
+windows-com = ["pywin32>=306; platform_system == 'Windows'"]
+
+[tool.setuptools]
+py-modules = []
+
+[tool.setuptools.dynamic]
+version = { file = ["VERSION"] }
+
+[tool.uv.workspace]
+members = ["apps/*", "packages/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["apps", "packages", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["D"]
+"scripts/**/*.py" = ["D"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["apps", "packages", "scripts", "tests"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+no_implicit_optional = true
+strict_equality = true
+check_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_defs = true
+show_error_codes = true
+pretty = true
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+markers = [
+  "unit: fast isolated unit tests",
+  "contract: schema and contract tests",
+  "integration: cross-package integration tests",
+  "replay: replay fixture parity tests",
+  "agent: agent orchestration tests",
+  "e2e: full-system end-to-end tests",
+  "windows: tests that require Windows runtime",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+parallel = true
+source_pkgs = [
+  "vibe_catia_contracts",
+  "vibe_catia_domain",
+  "vibe_catia_application",
+  "vibe_catia_plugin_sdk",
+  "vibe_catia_mcp_toolkit",
+  "vibe_catia_worker_protocol",
+  "vibe_catia_worker_mock",
+  "vibe_catia_worker_replay",
+  "vibe_catia_worker_com",
+  "vibe_catia_worker_macros",
+  "vibe_catia_capability_registry",
+  "vibe_catia_artifact_store",
+  "vibe_catia_job_runtime",
+  "vibe_catia_policy_engine",
+  "vibe_catia_agent_graph",
+  "vibe_catia_agent_memory",
+  "vibe_catia_agent_eval",
+  "vibe_catia_observability",
+  "vibe_catia_testing_support",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
+[tool.vibe_catia.workspace]
+apps = ["apps/mcp_server", "apps/agent_service", "apps/operator_cli"]
+packages = [
+  "packages/contracts",
+  "packages/domain",
+  "packages/application",
+  "packages/plugin_sdk",
+  "packages/mcp_toolkit",
+  "packages/worker_protocol",
+  "packages/worker_mock",
+  "packages/worker_replay",
+  "packages/worker_com",
+  "packages/worker_macros",
+  "packages/capability_registry",
+  "packages/artifact_store",
+  "packages/job_runtime",
+  "packages/policy_engine",
+  "packages/agent_graph",
+  "packages/agent_memory",
+  "packages/agent_eval",
+  "packages/observability",
+  "packages/testing_support",
+]
+plugins = [
+  "plugins/catia_core",
+  "plugins/catia_product",
+  "plugins/catia_part",
+  "plugins/catia_drafting",
+  "plugins/catia_measurement",
+  "plugins/catia_export",
+  "plugins/catia_macro_bridge",
+  "plugins/standards_qa",
+  "plugins/client_overrides",
+]
+fixtures = ["fixtures/mock", "fixtures/replay", "fixtures/capability_profiles", "fixtures/evals"]
+
+[tool.vibe_catia.coverage]
+default_threshold = 85
+
+[tool.vibe_catia.coverage.package_thresholds]
+vibe_catia_contracts = 85
+vibe_catia_domain = 85
+vibe_catia_application = 85
+vibe_catia_plugin_sdk = 80
+vibe_catia_mcp_toolkit = 85
+vibe_catia_worker_protocol = 85
+vibe_catia_worker_mock = 80
+vibe_catia_worker_replay = 80
+vibe_catia_worker_com = 80
+vibe_catia_worker_macros = 80
+vibe_catia_capability_registry = 85
+vibe_catia_artifact_store = 85
+vibe_catia_job_runtime = 85
+vibe_catia_policy_engine = 90
+vibe_catia_agent_graph = 85
+vibe_catia_agent_memory = 80
+vibe_catia_agent_eval = 80
+vibe_catia_observability = 85
+vibe_catia_testing_support = 80
+
+[tool.vibe_catia.logging]
+formatter = "json"
+timestamp_key = "timestamp"
+message_key = "message"
+required_fields = [
+  "timestamp",
+  "level",
+  "logger",
+  "message",
+  "correlation_id",
+]
+
+[tool.vibe_catia.environment]
+prefix = "VIBE_CATIA_"
+overlay_order = ["environment", "deployment_file", "repo_defaults", "package_defaults"]
+required_keys = [
+  "VIBE_CATIA_ENV",
+  "VIBE_CATIA_LOG_LEVEL",
+  "VIBE_CATIA_ARTIFACT_ROOT",
+  "VIBE_CATIA_REPLAY_ROOT",
+  "VIBE_CATIA_WORKER_MODE",
+]
